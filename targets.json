@@ -4,13 +4,8 @@
   "targets": [
     {
       "targetIndex": 0,
-      "name": "AYATUL-KURSI",
-      "videoUrl": "./assets/ayatulkursi.mp4"
-    },
-    {
-      "targetIndex": 1,
-      "name": "JINPENG-01",
-      "videoUrl": "./assets/jinpeng.mp4"
+      "name": "MERI-VIDEO",
+      "videoUrl": "./assets/video1.mp4"
     }
   ]
 }
