@@ -1,4 +1,5 @@
 // AYZESHLIVE — AR scan logic (targets.json se chalta hai)
+// Scan hone ke baad video usi jagah fix rehti hai aur chalti rehti hai, chahe camera hat jaye.
 (function () {
   const statusBadge  = document.getElementById("statusBadge");
   const startOverlay = document.getElementById("startOverlay");
@@ -12,9 +13,42 @@
   let config = null;
   let scene = null;
   let videos = [];
+  let holds = [];
   let activeIndex = -1;
 
   const safe = (p) => encodeURI(p);
+
+  // "Band karein" button (video ko hatane aur dobara scan karne ke liye)
+  const closeBtn = document.createElement("button");
+  closeBtn.id = "closeBtn";
+  closeBtn.type = "button";
+  closeBtn.textContent = "✕ Band karein";
+  document.body.appendChild(closeBtn);
+  const extraStyle = document.createElement("style");
+  extraStyle.textContent =
+    "#closeBtn{position:fixed;top:72px;right:16px;z-index:30;display:none;padding:10px 16px;" +
+    "border-radius:999px;border:1px solid rgba(255,255,255,.25);background:rgba(7,11,20,.85);" +
+    "color:#f1f5f9;font-weight:700;font-size:.88rem;cursor:pointer;" +
+    "backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}" +
+    "#closeBtn.show{display:block}";
+  document.head.appendChild(extraStyle);
+
+  // Target ki jagah "hold" entity par copy hoti rehti hai.
+  // Target gum ho jaye to hold entity wahin ruki rehti hai (video na hilti hai, na chhupti hai).
+  AFRAME.registerComponent("hold-pose", {
+    schema: { target: { type: "selector" } },
+    tick: function () {
+      const t = this.data.target;
+      if (!t || !this.el.holdEnabled) return;
+      if (t.object3D.visible) {
+        const o = this.el.object3D;
+        o.matrixAutoUpdate = false;
+        o.matrix.copy(t.object3D.matrix);
+        o.matrixWorldNeedsUpdate = true;
+        o.visible = true;
+      }
+    }
+  });
 
   function setStatus(text, kind) {
     statusBadge.textContent = text;
@@ -30,6 +64,7 @@
     startBtn.disabled = false;
     guide.classList.remove("show");
     soundBtn.classList.remove("show");
+    closeBtn.classList.remove("show");
     setStatus("Masla aa gaya", "bad");
   }
 
@@ -61,10 +96,13 @@
       `<video id="vid${i}" src="${safe(t.videoUrl)}" preload="auto" loop muted playsinline webkit-playsinline crossorigin="anonymous"></video>`
     ).join("");
 
-    const entities = cfg.targets.map((t, i) =>
-      `<a-entity id="t${i}" mindar-image-target="targetIndex: ${t.targetIndex ?? i}">
-         <a-video id="plane${i}" src="#vid${i}" position="0 0 0" width="1" height="0.5625"
-           animation__pop="property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 600; easing: easeOutBack; startEvents: targetFound"></a-video>
+    const targetsHtml = cfg.targets.map((t, i) =>
+      `<a-entity id="t${i}" mindar-image-target="targetIndex: ${t.targetIndex ?? i}"></a-entity>`
+    ).join("");
+
+    const holdsHtml = cfg.targets.map((t, i) =>
+      `<a-entity id="hold${i}" hold-pose="target: #t${i}" visible="false">
+         <a-video id="plane${i}" src="#vid${i}" position="0 0 0" width="1" height="0.5625"></a-video>
        </a-entity>`
     ).join("");
 
@@ -77,11 +115,14 @@
         device-orientation-permission-ui="enabled: false">
         <a-assets>${assets}</a-assets>
         <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
-        ${entities}
+        ${targetsHtml}
+        ${holdsHtml}
       </a-scene>`;
 
     scene = document.getElementById("scene");
     videos = cfg.targets.map((_, i) => document.getElementById("vid" + i));
+    holds  = cfg.targets.map((_, i) => document.getElementById("hold" + i));
+    activeIndex = -1;
 
     videos.forEach((v, i) => {
       v.addEventListener("loadedmetadata", () => {
@@ -94,7 +135,7 @@
     cfg.targets.forEach((t, i) => {
       const el = document.getElementById("t" + i);
       el.addEventListener("targetFound", () => onFound(i));
-      el.addEventListener("targetLost", () => onLost(i));
+      // targetLost par kuch nahi karte: video fix rehti hai aur chalti rehti hai
     });
 
     scene.addEventListener("arReady", () => {
@@ -107,25 +148,50 @@
   }
 
   function onFound(i) {
+    const first = activeIndex !== i;
     activeIndex = i;
     guide.classList.remove("show");
+
+    holds.forEach((h, k) => {
+      if (k === i) {
+        h.holdEnabled = true;
+      } else {
+        h.holdEnabled = false;
+        h.object3D.visible = false;
+        videos[k].pause();
+      }
+    });
+
     const name = config.targets[i].name || "Target " + (i + 1);
     setStatus("▶ " + name, "ok");
-    videos.forEach((v, k) => { if (k !== i) v.pause(); });
+
     const v = videos[i];
     v.play().catch(() => {});
     soundBtn.classList.add("show");
+    closeBtn.classList.add("show");
     soundBtn.textContent = v.muted ? "🔇 Unmute" : "🔊 Mute";
-    if (navigator.vibrate) navigator.vibrate(40);
+
+    if (first) {
+      const plane = document.getElementById("plane" + i);
+      plane.removeAttribute("animation__pop");
+      plane.setAttribute("scale", "0.01 0.01 0.01");
+      plane.setAttribute("animation__pop", "property: scale; from: 0.01 0.01 0.01; to: 1 1 1; dur: 600; easing: easeOutBack");
+      if (navigator.vibrate) navigator.vibrate(40);
+    }
   }
 
-  function onLost(i) {
-    if (activeIndex !== i) return;
-    activeIndex = -1;
+  function closeVideo() {
+    if (activeIndex < 0) return;
+    const i = activeIndex;
     videos[i].pause();
+    videos[i].currentTime = 0;
+    holds[i].holdEnabled = false;
+    holds[i].object3D.visible = false;
+    activeIndex = -1;
     setStatus("Image scan karein");
     guide.classList.add("show");
     soundBtn.classList.remove("show");
+    closeBtn.classList.remove("show");
   }
 
   soundBtn.addEventListener("click", () => {
@@ -135,6 +201,8 @@
     v.play().catch(() => {});
     soundBtn.textContent = v.muted ? "🔇 Unmute" : "🔊 Mute";
   });
+
+  closeBtn.addEventListener("click", closeVideo);
 
   async function startAR() {
     startBtn.disabled = true;
