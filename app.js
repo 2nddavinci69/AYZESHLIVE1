@@ -84,13 +84,46 @@
     setStatus("Masla aa gaya", "bad");
   }
 
+  // ---------- Khud-ba-khud (automatic) setup ----------
+  // assets folder mein sirf ye naam rakhein, koi code badalne ki zaroorat nahi:
+  //   targets.mind, video1.mp4, video2.mp4, video3.mp4 ...
+  // video1 = pehli image, video2 = doosri image, aur isi tarah aage.
+  const AUTO_MIND = "./assets/targets.mind";
+  const videoName = (n) => "./assets/video" + n + ".mp4";
+  const MAX_TARGETS = 30;
+
+  async function exists(url) {
+    try {
+      const r = await fetch(safe(url), { method: "HEAD", cache: "no-store" });
+      return r.ok;
+    } catch (e) {
+      return false;
+    }
+  }
+
   async function loadConfig() {
+    const bust = "?v=" + Date.now(); // naya .mind upload karne par purani file na dikhe
+
+    // 1) Automatic: targets.mind + video1.mp4, video2.mp4 ...
+    if ((await exists(AUTO_MIND)) && (await exists(videoName(1)))) {
+      const targets = [];
+      for (let n = 1; n <= MAX_TARGETS; n++) {
+        if (!(await exists(videoName(n)))) break;
+        targets.push({ targetIndex: n - 1, name: "Video " + n, videoUrl: videoName(n) });
+      }
+      return { mindFile: AUTO_MIND + bust, targets };
+    }
+
+    // 2) Purana tareeqa: targets.json (agar upar wale naam na hon)
     const res = await fetch("./targets.json", { cache: "no-store" });
-    if (!res.ok) throw new Error("targets.json nahi mili. Check karein ke file upload hui hai.");
+    if (!res.ok) {
+      throw new Error("Files nahi mili. assets folder mein targets.mind aur video1.mp4 upload karein.");
+    }
     const data = await res.json();
     if (!data.mindFile || !Array.isArray(data.targets) || !data.targets.length) {
       throw new Error("targets.json mein mindFile ya targets missing hain.");
     }
+    data.mindFile = data.mindFile + bust;
     return data;
   }
 
