@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#070b14" />
+  <title>Scan — AYZESHLIVE</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
+  <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+</head>
+<body class="scan-page">
+  <header class="scan-top">
+    <a class="back" href="./index.html">← Wapas</a>
+    <div id="statusBadge" class="badge">Tayyar</div>
+  </header>
+
+  <main class="ar-stage" id="stage"></main>
+
+  <div class="guide" id="guide">
+    <div class="box"><i></i><i></i><i></i><i></i><div class="scanline"></div></div>
+    <div class="hint">Camera ko image ki taraf rakhein</div>
+  </div>
+
+  <div class="overlay" id="startOverlay">
+    <div class="ring"><img src="./assets/logo.svg" alt="AYZESHLIVE" /></div>
+    <h1 class="grad-text">AYZESHLIVE</h1>
+    <p id="startMsg">Start dabayein, camera allow karein, phir image scan karein. Video khud chal paye gi.</p>
+    <ul class="tips" id="tips">
+      <li>Image par roshni achhi ho</li>
+      <li>Phone ko seedha rakhein</li>
+      <li>Image par chamak (glare) na ho</li>
+    </ul>
+    <button id="startBtn" class="btn pulse" type="button">📷 Start Scan</button>
+  </div>
+
+  <button id="soundBtn" class="sound-btn" type="button">🔇 Unmute</button>
+
+  <script src="./app.js"></script>
+</body>
+</html>

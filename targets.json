@@ -1,0 +1,16 @@
+{
+  "brand": "AYZESHLIVE",
+  "mindFile": "./assets/targets.mind",
+  "targets": [
+    {
+      "targetIndex": 0,
+      "name": "AYATUL-KURSI",
+      "videoUrl": "./assets/ayatulkursi.mp4"
+    },
+    {
+      "targetIndex": 1,
+      "name": "JINPENG-01",
+      "videoUrl": "./assets/jinpeng.mp4"
+    }
+  ]
+}

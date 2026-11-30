@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "AYZESHLIVE — Scan & Play AR",
+  "short_name": "AYZESHLIVE",
+  "description": "Image scan karein aur video Augmented Reality mein chalayein.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#070b14",
+  "theme_color": "#f97316",
+  "icons": [
+    {
+      "src": "./assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="description" content="AYZESHLIVE — image scan karein aur video Augmented Reality mein chalayein." />
+  <title>AYZESHLIVE — Scan &amp; Play AR</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true">
+    <div class="grid-lines"></div>
+    <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+  </div>
+
+  <nav class="nav">
+    <a class="logo" href="./index.html"><img src="./assets/logo.svg" alt="" /><span class="grad-text">AYZESHLIVE</span></a>
+    <div class="nav-links">
+      <a class="hide-m" href="#how">Kaise kaam karta hai</a>
+      <a class="hide-m" href="#features">Khasusiyat</a>
+      <a class="btn sm" href="./scan.html">Scan Karein</a>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <span class="pill"><span class="dot"></span> AUGMENTED REALITY VIDEO</span>
+      <h1>Image scan karein,<br /><span class="grad-text">video khud chal paye gi</span></h1>
+      <p class="lead">Koi app install karne ki zaroorat nahi. Bas apna phone ka camera image ki taraf karein aur us image se jura video usi ke upar zinda ho jata hai.</p>
+      <div class="hero-cta">
+        <a class="btn pulse" href="./scan.html">📷 Scan Shuru Karein</a>
+        <a class="btn ghost" href="#how">Kaise kaam karta hai</a>
+      </div>
+    </div>
+
+    <div class="phone-wrap" aria-hidden="true">
+      <div class="phone">
+        <div class="screen">
+          <div class="frame">
+            <i></i><i></i><i></i><i></i>
+            <div class="art"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+          </div>
+          <div class="scanline"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="block" id="how">
+    <h2 class="sec-title reveal">Sirf <span class="grad-text">3 aasan qadam</span></h2>
+    <p class="sec-sub reveal">Koi mushkil setting nahi.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="num">1</div><h3>Scan dabayein</h3><p>"Scan Shuru Karein" dabayein aur camera ki ijazat (Allow) dein.</p></div>
+      <div class="card reveal"><div class="num">2</div><h3>Image par camera rakhein</h3><p>Image ko frame ke andar rakhein. Roshni achhi ho to behtar pehchan hoti hai.</p></div>
+      <div class="card reveal"><div class="num">3</div><h3>Video dekhein</h3><p>Image ke upar video chalne lagti hai. Awaaz ke liye Unmute dabayein.</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <h2 class="sec-title reveal">Kyun <span class="grad-text">AYZESHLIVE</span>?</h2>
+    <p class="sec-sub reveal">Tez, saaf aur hamesha aap ke sath.</p>
+    <div class="cards">
+      <div class="card reveal"><div class="ico">⚡</div><h3>Foran chalta hai</h3><p>Browser mein seedha khulta hai. Download ya install nahi.</p></div>
+      <div class="card reveal"><div class="ico">🎯</div><h3>Sahi pehchan</h3><p>Image par video bilkul fit hoti hai aur halne par bhi sath rehti hai.</p></div>
+      <div class="card reveal"><div class="ico">🔊</div><h3>Awaaz ka control</h3><p>Ek button se awaaz on ya off karein.</p></div>
+      <div class="card reveal"><div class="ico">📱</div><h3>Phone app jaisi</h3><p>Home screen par add karein aur app ki tarah istemal karein.</p></div>
+    </div>
+  </section>
+
+  <div class="cta-band reveal">
+    <h2>Tayyar hain? <span class="grad-text">Abhi scan karein</span></h2>
+    <p>Camera kholein aur image ko zinda hotay dekhein.</p>
+    <a class="btn" href="./scan.html">📷 Scan Shuru Karein</a>
+  </div>
+
+  <footer>© <span id="yr"></span> AYZESHLIVE · Scan &amp; Play AR</footer>
+
+  <script>
+    document.getElementById("yr").textContent = new Date().getFullYear();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.15 });
+    document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
+    }
+  </script>
+</body>
+</html>
