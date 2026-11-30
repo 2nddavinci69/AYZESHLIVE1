@@ -1,11 +1,11 @@
 {
   "brand": "AYZESHLIVE",
-  "mindFile": "./assets/targets.mind",
+  "mindFile": "./assets/targets2.mind",
   "targets": [
     {
       "targetIndex": 0,
-      "name": "MERI-VIDEO",
-      "videoUrl": "./assets/video1.mp4"
+      "name": "AYATUL-KURSI",
+      "videoUrl": "./assets/ayatulkursi2.mp4"
     }
   ]
 }
