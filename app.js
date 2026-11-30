@@ -33,20 +33,36 @@
     "#closeBtn.show{display:block}";
   document.head.appendChild(extraStyle);
 
-  // Target ki jagah "hold" entity par copy hoti rehti hai.
-  // Target gum ho jaye to hold entity wahin ruki rehti hai (video na hilti hai, na chhupti hai).
+  // Scan hone par video ki jagah thori der (20 frame, lagbhag 0.3 second) target ke sath chalti hai,
+  // phir wahin LOCK ho jati hai. Uske baad camera aage peche ho to video ka size aur jagah nahi badalti.
+  // Video seedhi (screen ke samne) rakhi jati hai, tirchi nahi.
+  const THREE = AFRAME.THREE;
+  const LOCK_AFTER_FRAMES = 20;
   AFRAME.registerComponent("hold-pose", {
     schema: { target: { type: "selector" } },
+    init: function () {
+      this.p = new THREE.Vector3();
+      this.q = new THREE.Quaternion();
+      this.s = new THREE.Vector3();
+      this.m = new THREE.Matrix4();
+      this.straight = new THREE.Quaternion(); // koi ghumao nahi
+      this.el.holdFrames = 0;
+      this.el.holdFrozen = false;
+    },
     tick: function () {
+      const el = this.el;
       const t = this.data.target;
-      if (!t || !this.el.holdEnabled) return;
-      if (t.object3D.visible) {
-        const o = this.el.object3D;
-        o.matrixAutoUpdate = false;
-        o.matrix.copy(t.object3D.matrix);
-        o.matrixWorldNeedsUpdate = true;
-        o.visible = true;
-      }
+      if (!t || !el.holdEnabled || el.holdFrozen) return;
+      if (!t.object3D.visible) return;
+      t.object3D.matrix.decompose(this.p, this.q, this.s);
+      this.m.compose(this.p, this.straight, this.s);
+      const o = el.object3D;
+      o.matrixAutoUpdate = false;
+      o.matrix.copy(this.m);
+      o.matrixWorldNeedsUpdate = true;
+      o.visible = true;
+      el.holdFrames++;
+      if (el.holdFrames >= LOCK_AFTER_FRAMES) el.holdFrozen = true;
     }
   });
 
@@ -154,9 +170,12 @@
 
     holds.forEach((h, k) => {
       if (k === i) {
+        if (first) { h.holdFrames = 0; h.holdFrozen = false; }
         h.holdEnabled = true;
       } else {
         h.holdEnabled = false;
+        h.holdFrozen = false;
+        h.holdFrames = 0;
         h.object3D.visible = false;
         videos[k].pause();
       }
@@ -186,6 +205,8 @@
     videos[i].pause();
     videos[i].currentTime = 0;
     holds[i].holdEnabled = false;
+    holds[i].holdFrozen = false;
+    holds[i].holdFrames = 0;
     holds[i].object3D.visible = false;
     activeIndex = -1;
     setStatus("Image scan karein");
