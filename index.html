@@ -9,6 +9,13 @@
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="./style.css" />
+  <style>
+    footer .credit { font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+    footer .contact { margin-bottom: 10px; }
+    footer .contact a { color: #fdba74; font-weight: 700; }
+    footer .contact a:hover { text-decoration: underline; }
+    footer .copy { font-size: 0.8rem; opacity: 0.7; }
+  </style>
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true">
@@ -76,18 +83,8 @@
     <a class="btn" href="./scan.html">📷 Scan Shuru Karein</a>
   </div>
 
-  <footer>© <span id="yr"></span> AYZESHLIVE · Scan &amp; Play AR</footer>
-
-  <script>
-    document.getElementById("yr").textContent = new Date().getFullYear();
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
-    }, { threshold: 0.15 });
-    document.querySelectorAll(".reveal").forEach((el, i) => { el.style.transitionDelay = (i % 4) * 80 + "ms"; io.observe(el); });
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
-    }
-  </script>
-</body>
-</html>
+  <footer>
+    <p class="credit">Memories Created by <strong class="grad-text">Mushtaque Ahmed Rajput</strong></p>
+    <p class="contact">Contact # <a href="tel:+923212100966">+92-321-2100966</a></p>
+    <p class="copy">© <span id="yr"></span> AYZESHLIVE · Scan &amp; Play AR</p>
+  </footer>
