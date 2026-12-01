@@ -88,8 +88,13 @@
   // assets folder mein sirf ye naam rakhein, koi code badalne ki zaroorat nahi:
   //   targets.mind, video1.mp4, video2.mp4, video3.mp4 ...
   // video1 = pehli image, video2 = doosri image, aur isi tarah aage.
-  const AUTO_MIND = "./assets/targets.mind";
-  const videoName = (n) => "./assets/video" + n + ".mp4";
+  // Folder: link mein ?p=folder-ka-naam ho to assets/folder-ka-naam/ istemal hota hai,
+  // warna seedha assets/ folder. Sirf harf, number, - aur _ ki ijazat hai (hifazat ke liye).
+  const rawFolder = new URLSearchParams(location.search).get("p") || "";
+  const FOLDER = /^[A-Za-z0-9_-]{1,60}$/.test(rawFolder) ? rawFolder : "";
+  const BASE = FOLDER ? "./assets/" + FOLDER + "/" : "./assets/";
+  const AUTO_MIND = BASE + "targets.mind";
+  const videoName = (n) => BASE + "video" + n + ".mp4";
   const MAX_TARGETS = 30;
 
   async function exists(url) {
@@ -112,6 +117,11 @@
         targets.push({ targetIndex: n - 1, name: "Video " + n, videoUrl: videoName(n) });
       }
       return { mindFile: AUTO_MIND + bust, targets };
+    }
+
+    // Folder wale link par files na milen to saaf batayein (targets.json par na jayen)
+    if (FOLDER) {
+      throw new Error("Folder '" + FOLDER + "' mein targets.mind aur video1.mp4 nahi mili. Link ya folder ka naam check karein.");
     }
 
     // 2) Purana tareeqa: targets.json (agar upar wale naam na hon)
